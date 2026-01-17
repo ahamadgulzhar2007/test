@@ -1,0 +1,624 @@
+.h {
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: black;
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    font-weight: bolder;
+    z-index: 1000;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.h h1 {
+    display: inline-block;
+    font-size: small;
+    color: gold;
+    padding: 0;
+    margin: 0 15px;
+    white-space: nowrap;
+}
+
+.q {
+    height: 40px;
+    width: 40px;
+    margin-right: 10px;
+}
+
+.search-container {
+    flex: 1;
+    max-width: 700px;
+    margin: 0 20px;
+    min-width: 250px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.Search {
+    width: 100%;
+    height: 32px;
+    background-color: white;
+    color: black;
+    border-radius: 10px;
+    border: 2px solid gold;
+    font-size: medium;
+    padding-left: 15px;
+    box-sizing: border-box;
+}
+
+.Search:focus {
+    outline: none;
+    border-color: gold;
+}
+
+.Search::placeholder {
+    color: gray;
+    font-style: italic;
+}
+
+.auth-container {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    margin-right: 50px;
+    flex-shrink: 0;
+    height: 100%;
+}
+
+.w {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 80px;
+    height: 20px;
+    font-size: small;
+    text-decoration: none;
+    animation: glitter 3s infinite;
+    color: gold;
+    font-weight: bolder;
+    font-family: 'Times New Roman', Times, serif;
+    margin: 0 5px;
+    white-space: nowrap;
+}
+
+@keyframes glitter {
+    0% {
+        text-shadow: 0 0 5px gold, 0 0 10px gold, 0 0 15px gold, 0 0 20px gold, 0 0 25px gold, 0 0 30px gold, 0 0 35px gold;
+    }
+
+    50% {
+        text-shadow: 0 0 5px silver, 0 0 10px silver, 0 0 15px silver, 0 0 20px silver, 0 0 25px silver, 0 0 30px silver, 0 0 35px silver;
+    }
+
+    100% {
+        text-shadow: 0 0 5px gold, 0 0 10px gold, 0 0 15px gold, 0 0 20px gold, 0 0 25px gold, 0 0 30px gold, 0 0 35px gold;
+    }
+}
+
+.j {
+    background-color: rgb(0, 0, 0);
+    text-decoration: none;
+    margin: 0 5px;
+    position: relative;
+    display: inline-block;
+    color: white;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.cart-count {
+    position: absolute;
+    top: 20px;
+    right: -10px;
+    background-color: red;
+    color: white;
+    border-radius: 50%;
+    min-width: 16px;
+    width: auto;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 8px;
+    font-weight: bold;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Checkout form styles */
+.checkout-container {
+    max-width: 600px;
+    margin: 20px auto;
+    margin-top: 80px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.checkout-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #555;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 16px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: gold;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.checkout-btn {
+    width: 100%;
+    padding: 12px;
+    background-color: gold;
+    color: black;
+    border: none;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.checkout-btn:hover {
+    background-color: #b8860b;
+}
+
+/* Bill Summary */
+.bill-summary {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.bill-summary h3 {
+    margin-bottom: 15px;
+    text-align: center;
+    color: #333;
+}
+
+.bill-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.bill-total {
+    font-size: 18px;
+    font-weight: bold;
+    text-align: right;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px solid #ddd;
+}
+
+/* Footer */
+.end {
+    background-color: grey;
+    width: 100%;
+    padding: 20px 0;
+    margin-top: 40px;
+    text-align: center;
+}
+
+.y {
+    color: gold;
+    animation: glitter 3s infinite;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.ch,
+.nn {
+    color: white;
+    margin: 5px 0;
+}
+
+/* Custom Alert */
+.custom-alert-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.custom-alert {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    max-width: 400px;
+    width: 90%;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.custom-alert.show {
+    opacity: 1;
+}
+
+.custom-alert h3 {
+    margin: 0 0 15px 0;
+    font-size: 24px;
+}
+
+.custom-alert p {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+}
+
+.alert-ok-btn {
+    background: white;
+    color: #28a745;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.alert-ok-btn:hover {
+    background: #f0f0f0;
+}
+
+/* Login Prompt Styles */
+.login-prompt-container {
+    max-width: 600px;
+    margin: 100px auto;
+    padding: 30px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.login-prompt-content h2 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 24px;
+}
+
+.login-prompt-content p {
+    margin-bottom: 25px;
+    color: #666;
+    font-size: 16px;
+}
+
+.login-prompt-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    transition: background-color 0.3s;
+}
+
+.btn-primary {
+    background-color: gold;
+    color: black;
+    font-weight: bold;
+}
+
+.btn-primary:hover {
+    background-color: #e6c200;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+/* Responsive adjustments for login prompt */
+@media (min-width: 768px) {
+    .login-prompt-buttons {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .btn {
+        min-width: 150px;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .h {
+        height: 60px;
+        padding: 0 10px;
+    }
+
+    .h h1 {
+        font-size: x-small;
+        margin: 0 5px;
+    }
+
+    .search-container {
+        max-width: 400px;
+        min-width: 200px;
+        margin: 0 10px;
+    }
+
+    .Search {
+        height: 30px;
+        padding-left: 10px;
+        font-size: small;
+    }
+
+    .auth-container {
+        margin-right: 15px;
+    }
+
+    .checkout-container {
+        margin-top: 70px;
+        padding: 15px;
+        margin: 15px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 8px;
+        font-size: 14px; /* Smaller font for mobile */
+    }
+
+    .checkout-btn {
+        padding: 10px;
+        font-size: 16px;
+    }
+
+    .bill-summary {
+        padding: 15px;
+        margin: 15px;
+    }
+
+    .bill-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .bill-total {
+        text-align: left;
+    }
+
+    /* Mobile-specific styles for login prompt */
+    .login-prompt-container {
+        margin: 80px 15px;
+        padding: 20px;
+    }
+
+    .login-prompt-buttons {
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 10px 15px;
+        font-size: 14px;
+    }
+
+    /* Adjust footer for mobile */
+    .end {
+        padding: 15px 10px;
+    }
+
+    .y {
+        font-size: 14px;
+    }
+
+    .ch,
+    .nn {
+        font-size: 12px;
+        margin: 3px 0;
+    }
+
+    /* Adjust custom alert for mobile */
+    .custom-alert {
+        padding: 20px;
+        margin: 10px;
+    }
+
+    .custom-alert h3 {
+        font-size: 20px;
+    }
+
+    .custom-alert p {
+        font-size: 14px;
+    }
+
+    .alert-ok-btn {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+}
+
+/* Extra small devices (phones, 600px and down) */
+@media only screen and (max-width: 600px) {
+    .h {
+        height: 50px;
+        padding: 0 5px;
+    }
+
+    .h h1 {
+        font-size: x-small;
+        margin: 0 2px;
+    }
+
+    .search-container {
+        margin: 0 5px;
+    }
+
+    .Search {
+        height: 28px;
+        font-size: 12px;
+    }
+
+    .auth-container {
+        margin-right: 10px;
+    }
+
+    .checkout-container {
+        margin: 10px 5px;
+        padding: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        margin-bottom: 3px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    .checkout-btn {
+        padding: 8px;
+        font-size: 14px;
+    }
+
+    .bill-summary {
+        margin: 10px 5px;
+        padding: 10px;
+    }
+
+    .bill-summary h3 {
+        font-size: 16px;
+    }
+
+    .login-prompt-container {
+        margin: 70px 10px;
+        padding: 15px;
+    }
+
+    .login-prompt-content h2 {
+        font-size: 20px;
+    }
+
+    .login-prompt-content p {
+        font-size: 14px;
+    }
+
+    .btn {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    .end {
+        padding: 10px 5px;
+    }
+
+    .ch,
+    .nn {
+        font-size: 10px;
+    }
+
+    .custom-alert {
+        padding: 15px;
+        margin: 5px;
+    }
+
+    .custom-alert h3 {
+        font-size: 18px;
+    }
+
+    .custom-alert p {
+        font-size: 12px;
+    }
+
+    .alert-ok-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
+
+/* Medium devices (landscape tablets, 768px and up) */
+@media only screen and (min-width: 768px) and (max-width: 992px) {
+    .checkout-container {
+        max-width: 500px;
+    }
+
+    .bill-summary {
+        max-width: 600px;
+    }
+}
+
+/* Large devices (laptops/desktops, 992px and up) */
+@media only screen and (min-width: 992px) {
+    .checkout-container {
+        max-width: 600px;
+    }
+
+    .bill-summary {
+        max-width: 800px;
+    }
+}

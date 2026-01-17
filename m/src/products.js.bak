@@ -1,0 +1,24 @@
+// src/products.js
+export const products = [
+  {
+    id: 'gucci-flora',
+    name: 'GUCCI FLORA',
+    price: '₹999',
+    image: 'gucci.jpg',
+    alt: 'GUCCI FLORA Perfume'
+  },
+  {
+    id: 'cr7',
+    name: 'CR-7',
+    price: '₹999',
+    image: 'cr-7.jpg',
+    alt: 'CR-7 Perfume'
+  },
+  {
+    id: 'chocolate-musk',
+    name: 'CHOCOLATE MUSK',
+    price: '₹999',
+    image: 'chocolate.webp',
+    alt: 'Chocolate Musk Perfume'
+  },
+];

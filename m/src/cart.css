@@ -1,0 +1,257 @@
+/* Empty cart wrapper to ensure proper positioning below fixed header */
+.empty-cart-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-top: 80px;
+    /* Space for fixed header (60px) + extra padding */
+    padding-bottom: 80px;
+    /* Space for footer */
+}
+
+.empty-cart-fullpage {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.empty-cart {
+    text-align: center;
+    font-size: 24px;
+    color: #666;
+    margin: 0;
+    padding: 20px;
+}
+
+/* Header styling */
+.h {
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: black;
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    font-weight: bolder;
+    z-index: 1000;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+/* Search container in header */
+.search-container {
+    flex: 1;
+    max-width: 700px;
+    margin: 0 20px;
+    min-width: 250px;
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 8px;
+    padding-bottom: 4px;
+    box-sizing: border-box;
+}
+
+.Search {
+    width: 100%;
+    height: 32px;
+    background-color: white;
+    color: black;
+    border-radius: 10px;
+    border: 2px solid gold;
+    font-size: medium;
+    padding-left: 15px;
+    box-sizing: border-box;
+}
+
+/* No results message styling */
+.no-results-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: bold;
+    color: red;
+    font-size: 24px;
+    z-index: 2000;
+    text-align: center;
+    padding: 20px;
+    background: white;
+    border: 2px solid red;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Cart container styling (when cart has items) */
+.cart-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    margin-top: 80px;
+    /* Space for header */
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding: 20px 0;
+}
+
+.cart-item img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    background-color: #f9f9f9;
+    /* Match card background if image is smaller */
+    margin-right: 20px;
+}
+
+.cart-item-details {
+    flex-grow: 1;
+}
+
+.cart-item-details h3 {
+    margin: 0 0 10px 0;
+}
+
+.cart-item-details p {
+    margin: 5px 0;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.quantity-controls button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #ddd;
+    background: #f9f9f9;
+    cursor: pointer;
+}
+
+.quantity-controls span {
+    margin: 0 10px;
+    font-size: 18px;
+}
+
+.remove-btn {
+    background: #ff4444;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.proceed-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+    margin-left: 10px;
+}
+
+.cart-total {
+    text-align: right;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.cart-count {
+    position: absolute;
+    top: 20px;
+    right: -8px;
+    background: #ff4d4d;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+    z-index: 2;
+}
+
+.checkout-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+
+.view-btn {
+    color: #007bff;
+    text-decoration: none;
+    padding: 5px 10px;
+    border: 1px solid #007bff;
+    border-radius: 3px;
+    margin-left: 10px;
+    background: transparent;
+}
+
+.view-btn:hover {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Footer styling */
+.end {
+    background-color: grey;
+    width: 100%;
+    padding: 20px 0;
+    margin-top: 40px;
+    text-align: center;
+}
+
+.y {
+    color: gold;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.ch,
+.nn {
+    color: white;
+    margin: 5px 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .empty-cart-wrapper {
+        padding-top: 70px;
+        padding-bottom: 60px;
+    }
+
+    .empty-cart {
+        font-size: 20px;
+        padding: 0 20px;
+    }
+
+    .cart-container {
+        margin-top: 70px;
+        padding: 15px;
+    }
+
+    .h {
+        height: 60px;
+        padding: 0 10px;
+    }
+}

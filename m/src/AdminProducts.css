@@ -1,0 +1,370 @@
+.admin-container {
+    min-height: 100vh;
+    background-color: #f4f4f4;
+}
+
+.admin-content {
+    max-width: 1000px;
+    margin: 80px auto 40px;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background-color: #fafafa;
+    color: #b8860b;
+}
+
+.admin-preview-img img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 4px;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+}
+
+.admin-p-name {
+    font-weight: bold;
+    color: #333;
+}
+
+.admin-p-id {
+    color: #888;
+    font-family: monospace;
+}
+
+.admin-p-price {
+    font-weight: bold;
+    color: #27ae60;
+}
+
+.admin-edit-btn {
+    background: #ffd700;
+    color: #333;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.admin-edit-btn:hover {
+    background: #e6c200;
+    transform: translateY(-2px);
+}
+
+.edit-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    width: 800px;
+    max-width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content h3 {
+    margin-bottom: 25px;
+    color: #b8860b;
+    border-bottom: 2px solid gold;
+    padding-bottom: 10px;
+}
+
+.modal-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: bold;
+    font-size: 14px;
+    color: #555;
+}
+
+.modal-content input {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.upload-section-header {
+    margin-top: 25px;
+    padding: 0 10px;
+}
+
+.upload-section-header h4 {
+    margin: 0;
+    color: #b8860b;
+    font-size: 16px;
+}
+
+.upload-section-header p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: #888;
+}
+
+.upload-section {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px dashed #ffd700;
+}
+
+.upload-slot {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.slot-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+}
+
+.slot-num {
+    background: #b8860b;
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.upload-slot label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #333;
+    flex: 1;
+}
+
+.slot-status {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.slot-status.saved {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.slot-status.empty {
+    background: #f5f5f5;
+    color: #9e9e9e;
+}
+
+.slot-3 {
+    border: 2px solid #ffd700 !important;
+    background: #fffdf0;
+}
+
+.current-preview {
+    width: 120px;
+    height: 120px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.current-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.no-image {
+    font-size: 12px;
+    color: #999;
+    font-style: italic;
+}
+
+.uploading-msg {
+    margin-top: 10px;
+    color: #2980b9;
+    font-weight: bold;
+    animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    transition: transform 0.2s;
+}
+
+.save-btn {
+    background: #ffd700;
+    color: #333;
+}
+
+.cancel-btn {
+    background: #f1f1f1;
+    color: #666;
+}
+
+.modal-buttons button:active {
+    transform: scale(0.98);
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 10px;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 20px;
+    padding-bottom: 5px;
+}
+
+.admin-tabs button {
+    background: none;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 8px 8px 0 0;
+}
+
+.admin-tabs button:hover {
+    color: #b8860b;
+    background: #fffdf0;
+}
+
+.admin-tabs button.active {
+    color: white;
+    background: #b8860b;
+}
+
+.admin-view-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.admin-delete-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.admin-delete-btn:hover {
+    background: #c0392b;
+}
+
+.image-count-badge {
+    background: #fffdf0;
+    border: 1px solid #ffd700;
+    color: #b8860b;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.admin-denied {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-size: 24px;
+    color: red;
+    font-weight: bold;
+}
