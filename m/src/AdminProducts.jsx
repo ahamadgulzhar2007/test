@@ -19,6 +19,7 @@ const AdminProducts = () => {
         if (activeTab === 'products') fetchProducts();
         if (activeTab === 'orders') fetchOrders();
         if (activeTab === 'slideshow') fetchSlideshow();
+        if (activeTab === 'reviews') fetchProducts(); // Load products to get reviews
     }, [activeTab]);
 
     const handleDeleteReview = async (productId, reviewId) => {
@@ -39,12 +40,17 @@ const AdminProducts = () => {
 
     const fetchProducts = async () => {
         try {
-            const res = await fetch(`/api/products?t=${Date.now()}`);
+            const includeReviews = activeTab === 'reviews' ? '&includeReviews=true' : '';
+            const res = await fetch(`/api/products?t=${Date.now()}${includeReviews}`);
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => ({ message: res.statusText }));
+                throw new Error(errorData.message || `HTTP error! status: ${res.status}`);
+            }
             const data = await res.json();
             setProducts(data);
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching products:', error);
+        } finally {
             setLoading(false);
         }
     };
@@ -55,11 +61,15 @@ const AdminProducts = () => {
             const res = await fetch(`/api/orders?t=${Date.now()}`, {
                 headers: { Authorization: `Bearer ${userInfo.token}` }
             });
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => ({ message: res.statusText }));
+                throw new Error(errorData.message || `HTTP error! status: ${res.status}`);
+            }
             const data = await res.json();
             setOrders(data);
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching orders:', error);
+        } finally {
             setLoading(false);
         }
     };
@@ -70,12 +80,42 @@ const AdminProducts = () => {
             const res = await fetch(`/api/slideshow/admin?t=${Date.now()}`, {
                 headers: { Authorization: `Bearer ${userInfo.token}` }
             });
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => ({ message: res.statusText }));
+                throw new Error(errorData.message || `HTTP error! status: ${res.status}`);
+            }
             const data = await res.json();
             setSlideshowItems(data);
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching slideshow:', error);
+        } finally {
             setLoading(false);
+        }
+    };
+
+    const handleDeliver = async (id) => {
+        if (!window.confirm('Mark this order as delivered?')) return;
+
+        // Optimistic update
+        setOrders(prevOrders => prevOrders.map(o =>
+            o._id === id ? { ...o, isDelivered: true, deliveredAt: new Date().toISOString() } : o
+        ));
+
+        try {
+            const res = await fetch(`/api/orders/${id}/deliver`, {
+                method: 'PUT',
+                headers: { Authorization: `Bearer ${userInfo.token}` }
+            });
+            if (!res.ok) {
+                // Revert on failure
+                const err = await res.json();
+                alert(`Error: ${err.message}`);
+                fetchOrders(); // Re-fetch to sync true state
+            }
+            // Success: state already updated, no need to alert or re-fetch immediately unless needed for sync
+        } catch (error) {
+            console.error('Error updating delivery status:', error);
+            fetchOrders(); // Revert/Sync on error
         }
     };
 
@@ -326,7 +366,7 @@ const AdminProducts = () => {
                                         <tr key={p._id}>
                                             <td>
                                                 <div className="admin-preview-img">
-                                                    <img src={(p.imageData ? `/api/images/get/${p.id}?t=${Date.now()}` : p.image)} alt={p.name} />
+                                                    <img src={(p.imageContentType || p.imageData ? `/api/images/get/${p.id}?t=${Date.now()}` : p.image)} alt={p.name} />
                                                 </div>
                                             </td>
                                             <td className="admin-p-name">{p.name}</td>
@@ -334,7 +374,7 @@ const AdminProducts = () => {
                                             <td className="admin-p-price">₹{p.price}</td>
                                             <td className="admin-p-images">
                                                 <span className="image-count-badge">
-                                                    {([p.imageData || p.image, p.imageData2, p.imageData3].filter(item => !!item).length)} / 3
+                                                    {([(p.imageContentType || p.imageData || p.image), (p.imageContentType2 || p.imageData2), (p.imageContentType3 || p.imageData3)].filter(item => !!item).length)} / 3
                                                 </span>
                                             </td>
                                             <td>
@@ -358,6 +398,7 @@ const AdminProducts = () => {
                                                 <th>Customer</th>
                                                 <th>Total</th>
                                                 <th>Paid</th>
+                                                <th>Delivered</th>
                                                 <th>Date</th>
                                                 <th>Actions</th>
                                             </tr>
@@ -373,6 +414,24 @@ const AdminProducts = () => {
                                                     </td>
                                                     <td>₹{o.totalPrice}</td>
                                                     <td>{o.isPaid ? '✅ Yes' : '❌ No'}</td>
+                                                    <td>
+                                                        {o.isDelivered ? (
+                                                            <span style={{ color: 'green', fontWeight: 'bold' }}>
+                                                                ✅ Delivered<br />
+                                                                <span style={{ fontSize: '10px', color: '#777' }}>
+                                                                    {o.deliveredAt ? new Date(o.deliveredAt).toLocaleDateString() : 'Just now'}
+                                                                </span>
+                                                            </span>
+                                                        ) : (
+                                                            <button
+                                                                className="admin-edit-btn"
+                                                                style={{ backgroundColor: '#f39c12', fontSize: '12px', padding: '5px 10px' }}
+                                                                onClick={() => handleDeliver(o._id)}
+                                                            >
+                                                                Mark Delivered
+                                                            </button>
+                                                        )}
+                                                    </td>
                                                     <td>
                                                         <div>{new Date(o.createdAt).toLocaleDateString()}</div>
                                                         <div style={{ fontSize: '12px', color: '#777' }}>{new Date(o.createdAt).toLocaleTimeString()}</div>
@@ -402,14 +461,14 @@ const AdminProducts = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {products.flatMap(p => p.reviews.map(r => (
+                                        {products.flatMap(p => (Array.isArray(p.reviews) ? p.reviews : []).map(r => (
                                             <tr key={r._id}>
                                                 <td>{p.name}</td>
                                                 <td>{r.name}</td>
                                                 <td>{r.rating}⭐</td>
                                                 <td style={{ maxWidth: '200px' }}>{r.comment}</td>
                                                 <td>
-                                                    <button className="admin-delete-btn" onClick={() => handleDeleteReview(p.id, r._id)}>Delete</button>
+                                                    <button className="admin-delete-btn" onClick={() => handleDeleteReview(p._id, r._id)}>Delete</button>
                                                 </td>
                                             </tr>
                                         )))}
@@ -438,7 +497,7 @@ const AdminProducts = () => {
                                             <tr key={item._id}>
                                                 <td>
                                                     <div className="admin-preview-img">
-                                                        <img src={item.imageData ? `/api/images/slideshow/${item._id}?t=${Date.now()}` : item.image} alt={item.title} />
+                                                        <img src={item.imageContentType || item.imageData ? `/api/images/slideshow/${item._id}?t=${Date.now()}` : item.image} alt={item.title} />
                                                     </div>
                                                 </td>
                                                 <td>{item.title}</td>
@@ -466,17 +525,21 @@ const AdminProducts = () => {
                             <form onSubmit={handleUpdate}>
                                 <div className="form-row">
                                     <div className="form-group">
-                                        <label>Product Name</label>
+                                        <label htmlFor="productName">Product Name</label>
                                         <input
                                             type="text"
+                                            id="productName"
+                                            name="productName"
                                             value={editingProduct.name}
                                             onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
                                         />
                                     </div>
                                     <div className="form-group">
-                                        <label>Price (₹)</label>
+                                        <label htmlFor="productPrice">Price (₹)</label>
                                         <input
                                             type="number"
+                                            id="productPrice"
+                                            name="productPrice"
                                             value={editingProduct.price}
                                             onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
                                         />
@@ -485,17 +548,21 @@ const AdminProducts = () => {
 
                                 <div className="form-row">
                                     <div className="form-group">
-                                        <label>Original Price (₹)</label>
+                                        <label htmlFor="productOriginalPrice">Original Price (₹)</label>
                                         <input
                                             type="number"
+                                            id="productOriginalPrice"
+                                            name="productOriginalPrice"
                                             value={editingProduct.originalPrice}
                                             onChange={(e) => setEditingProduct({ ...editingProduct, originalPrice: Number(e.target.value) })}
                                         />
                                     </div>
                                     <div className="form-group">
-                                        <label>Discount (%)</label>
+                                        <label htmlFor="productDiscount">Discount (%)</label>
                                         <input
                                             type="number"
+                                            id="productDiscount"
+                                            name="productDiscount"
                                             value={editingProduct.discount}
                                             onChange={(e) => setEditingProduct({ ...editingProduct, discount: Number(e.target.value) })}
                                         />
@@ -504,26 +571,32 @@ const AdminProducts = () => {
 
                                 <div className="form-row">
                                     <div className="form-group">
-                                        <label>Shipping Price (₹)</label>
+                                        <label htmlFor="productShippingPrice">Shipping Price (₹)</label>
                                         <input
                                             type="number"
+                                            id="productShippingPrice"
+                                            name="productShippingPrice"
                                             value={editingProduct.shippingPrice}
                                             onChange={(e) => setEditingProduct({ ...editingProduct, shippingPrice: Number(e.target.value) })}
                                         />
                                     </div>
                                     <div className="form-group">
-                                        <label>Estimated Delivery</label>
+                                        <label htmlFor="productDelivery">Estimated Delivery</label>
                                         <input
                                             type="text"
+                                            id="productDelivery"
+                                            name="productDelivery"
                                             value={editingProduct.estimatedDelivery}
                                             placeholder="e.g. Tomorrow or 3-5 days"
                                             onChange={(e) => setEditingProduct({ ...editingProduct, estimatedDelivery: e.target.value })}
                                         />
                                     </div>
                                     <div className="form-group">
-                                        <label>Gender</label>
+                                        <label htmlFor="productGender">Gender</label>
                                         <select
                                             className="admin-select"
+                                            id="productGender"
+                                            name="productGender"
                                             value={editingProduct.gender || ''}
                                             onChange={(e) => setEditingProduct({ ...editingProduct, gender: e.target.value })}
                                             style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ddd' }}
@@ -544,51 +617,51 @@ const AdminProducts = () => {
                                     <div className="upload-slot">
                                         <div className="slot-header">
                                             <span className="slot-num">1</span>
-                                            <label>Primary Image</label>
-                                            <span className={`slot-status ${editingProduct.imageData || editingProduct.image ? 'saved' : 'empty'}`}>
-                                                {editingProduct.imageData || editingProduct.image ? 'SAVED' : 'EMPTY'}
+                                            <label htmlFor="file-upload-1">Primary Image</label>
+                                            <span className={`slot-status ${editingProduct.imageContentType || editingProduct.imageData || editingProduct.image ? 'saved' : 'empty'}`}>
+                                                {editingProduct.imageContentType || editingProduct.imageData || editingProduct.image ? 'SAVED' : 'EMPTY'}
                                             </span>
                                         </div>
                                         <div className="current-preview">
-                                            <img src={(editingProduct.imageData ? `/api/images/get/${editingProduct.id}` : editingProduct.image) + `?t=${Date.now()}`} alt="Primary" />
+                                            <img src={(editingProduct.imageContentType || editingProduct.imageData ? `/api/images/get/${editingProduct.id}` : editingProduct.image) + `?t=${Date.now()}`} alt="Primary" />
                                         </div>
-                                        <input type="file" onChange={(e) => handleFileUpload(e, 1)} disabled={uploading} />
+                                        <input id="file-upload-1" type="file" onChange={(e) => handleFileUpload(e, 1)} disabled={uploading} />
                                     </div>
 
                                     <div className="upload-slot">
                                         <div className="slot-header">
                                             <span className="slot-num">2</span>
-                                            <label>Secondary View</label>
-                                            <span className={`slot-status ${editingProduct.imageData2 ? 'saved' : 'empty'}`}>
-                                                {editingProduct.imageData2 ? 'SAVED' : 'EMPTY'}
+                                            <label htmlFor="file-upload-2">Secondary View</label>
+                                            <span className={`slot-status ${editingProduct.imageContentType2 || editingProduct.imageData2 ? 'saved' : 'empty'}`}>
+                                                {editingProduct.imageContentType2 || editingProduct.imageData2 ? 'SAVED' : 'EMPTY'}
                                             </span>
                                         </div>
                                         <div className="current-preview">
-                                            {editingProduct.imageData2 ? (
+                                            {editingProduct.imageContentType2 || editingProduct.imageData2 ? (
                                                 <img src={`/api/images/get2/${editingProduct.id}?t=${Date.now()}`} alt="Secondary" />
                                             ) : (
                                                 <div className="no-image">No Image</div>
                                             )}
                                         </div>
-                                        <input type="file" onChange={(e) => handleFileUpload(e, 2)} disabled={uploading} />
+                                        <input id="file-upload-2" type="file" onChange={(e) => handleFileUpload(e, 2)} disabled={uploading} />
                                     </div>
 
                                     <div className="upload-slot slot-3">
                                         <div className="slot-header">
                                             <span className="slot-num">3</span>
-                                            <label>Tertiary View</label>
-                                            <span className={`slot-status ${editingProduct.imageData3 ? 'saved' : 'empty'}`}>
-                                                {editingProduct.imageData3 ? 'SAVED' : 'EMPTY'}
+                                            <label htmlFor="file-upload-3">Tertiary View</label>
+                                            <span className={`slot-status ${editingProduct.imageContentType3 || editingProduct.imageData3 ? 'saved' : 'empty'}`}>
+                                                {editingProduct.imageContentType3 || editingProduct.imageData3 ? 'SAVED' : 'EMPTY'}
                                             </span>
                                         </div>
                                         <div className="current-preview">
-                                            {editingProduct.imageData3 ? (
+                                            {editingProduct.imageContentType3 || editingProduct.imageData3 ? (
                                                 <img src={`/api/images/get3/${editingProduct.id}?t=${Date.now()}`} alt="Third" />
                                             ) : (
                                                 <div className="no-image">No Image</div>
                                             )}
                                         </div>
-                                        <input type="file" onChange={(e) => handleFileUpload(e, 3)} disabled={uploading} />
+                                        <input id="file-upload-3" type="file" onChange={(e) => handleFileUpload(e, 3)} disabled={uploading} />
                                     </div>
                                 </div>
 
@@ -611,26 +684,32 @@ const AdminProducts = () => {
                             <h3>Edit Slide: {editingSlideshow.title}</h3>
                             <form onSubmit={handleUpdateSlideshow}>
                                 <div className="form-group">
-                                    <label>Title</label>
+                                    <label htmlFor="slideTitle">Title</label>
                                     <input
                                         type="text"
+                                        id="slideTitle"
+                                        name="slideTitle"
                                         value={editingSlideshow.title}
                                         onChange={(e) => setEditingSlideshow({ ...editingSlideshow, title: e.target.value })}
                                     />
                                 </div>
                                 <div className="form-row">
                                     <div className="form-group">
-                                        <label>Order</label>
+                                        <label htmlFor="slideOrder">Order</label>
                                         <input
                                             type="number"
+                                            id="slideOrder"
+                                            name="slideOrder"
                                             value={editingSlideshow.order}
                                             onChange={(e) => setEditingSlideshow({ ...editingSlideshow, order: Number(e.target.value) })}
                                         />
                                     </div>
                                     <div className="form-group">
-                                        <label>Active</label>
+                                        <label htmlFor="slideActive">Active</label>
                                         <select
                                             className="admin-select"
+                                            id="slideActive"
+                                            name="slideActive"
                                             value={editingSlideshow.isActive}
                                             onChange={(e) => setEditingSlideshow({ ...editingSlideshow, isActive: e.target.value === 'true' })}
                                         >
@@ -640,9 +719,11 @@ const AdminProducts = () => {
                                     </div>
                                 </div>
                                 <div className="form-group">
-                                    <label>Link (URL)</label>
+                                    <label htmlFor="slideLink">Link (URL)</label>
                                     <input
                                         type="text"
+                                        id="slideLink"
+                                        name="slideLink"
                                         value={editingSlideshow.link || ''}
                                         onChange={(e) => setEditingSlideshow({ ...editingSlideshow, link: e.target.value })}
                                     />
@@ -651,12 +732,12 @@ const AdminProducts = () => {
                                 <div className="upload-section">
                                     <div className="upload-slot">
                                         <div className="slot-header">
-                                            <label>Slide Image</label>
+                                            <label htmlFor="slideshow-upload">Slide Image</label>
                                         </div>
                                         <div className="current-preview" style={{ width: '300px', height: '150px' }}>
-                                            <img src={(editingSlideshow.imageData ? `/api/images/slideshow/${editingSlideshow._id}` : editingSlideshow.image) + `?t=${Date.now()}`} alt="Slide" />
+                                            <img src={(editingSlideshow.imageContentType || editingSlideshow.imageData ? `/api/images/slideshow/${editingSlideshow._id}` : editingSlideshow.image) + `?t=${Date.now()}`} alt="Slide" />
                                         </div>
-                                        <input type="file" onChange={(e) => handleSlideshowFileUpload(e, editingSlideshow._id)} disabled={uploading} />
+                                        <input id="slideshow-upload" type="file" onChange={(e) => handleSlideshowFileUpload(e, editingSlideshow._id)} disabled={uploading} />
                                     </div>
                                 </div>
 

@@ -43,25 +43,27 @@ const Login = () => {
   };
 
   return (
-    <div className="login-container">
+    <div className="login-page-wrapper">
       <div className="login-box">
-        <img src="shop logo.jpeg" height="120" width="100" alt="Logo" />
+        <img src="/shop-logo.png" height="120" width="100" alt="Logo" />
         <div className="login-content">
           <h3>sign in or create account</h3>
           <div className="form-group">
-            <h4 className="email-label">EMAIL</h4>
+            <label htmlFor="email" className="email-label">EMAIL</label>
             <input
               type="text"
               id="email"
+              name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="enter email or phone number"
               required
             />
-            <h4 className="password-label">PASSWORD</h4>
+            <label htmlFor="password-field" className="password-label">PASSWORD</label>
             <div className="password-container">
               <input
                 id="password-field"
+                name="password"
                 type={passwordVisible ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -81,6 +83,9 @@ const Login = () => {
               </span>
             </div>
             <button id="login-btn" onClick={handleLogin}>SIGN IN</button>
+            <div style={{ textAlign: 'center', marginTop: '10px' }}>
+              <Link to="/forgot-password" style={{ color: '#666', fontSize: '0.8rem', textDecoration: 'none' }}>forgot password?</Link>
+            </div>
           </div>
           {/* CREATE ACCOUNT LINK NOW INSIDE THE LOGIN-BOX */}
           <Link to="/newaccount" className="registers">

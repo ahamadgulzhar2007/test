@@ -27,7 +27,6 @@ const Header = ({ onSearch, initialSearchTerm = '' }) => {
         };
 
         updateCartCount();
-        // Use a custom event or interval to sync across the same tab
         const interval = setInterval(updateCartCount, 1000);
         window.addEventListener('storage', updateCartCount);
 
@@ -51,9 +50,7 @@ const Header = ({ onSearch, initialSearchTerm = '' }) => {
             if (location.pathname !== '/') {
                 navigate(`/?search=${encodeURIComponent(term)}`);
             } else if (onSearch) {
-                // On home page, just ensure it's triggered (usually handled by handleSearchChange, but force it if needed)
                 onSearch(term);
-                // Also remove search param from URL if it's there to reflect clean search
                 if (window.location.search) {
                     navigate('/', { replace: true });
                 }
@@ -64,14 +61,17 @@ const Header = ({ onSearch, initialSearchTerm = '' }) => {
     return (
         <div className="h">
             <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-                <img src="/shop logo.jpeg" className="q" alt="Logo" />
+                <img src="/shop-logo.png" className="q" alt="Logo" />
                 <h1>THE GOLDEN GEMS AND PERFUMES</h1>
             </Link>
 
             <div className="ks">
                 <div className="search-container">
+                    <label htmlFor="search-input" className="visually-hidden">Search Products</label>
                     <input
-                        type="text"
+                        type="search"
+                        id="search-input"
+                        name="search"
                         value={searchTerm}
                         onChange={handleSearchChange}
                         onKeyDown={handleSearchKeyDown}
@@ -85,7 +85,8 @@ const Header = ({ onSearch, initialSearchTerm = '' }) => {
                 {userInfo ? (
                     <div className="user-profile-dropdown">
                         <span className="w profile-trigger">
-                            👤 {userInfo.name?.split(' ')[0] || 'User'}
+                            <span className="user-icon">👤</span>
+                            <span className="user-name"> {userInfo.name?.split(' ')[0] || 'User'}</span>
                         </span>
                         <div className="dropdown-content">
                             <div className="dropdown-item user-info">
@@ -104,7 +105,10 @@ const Header = ({ onSearch, initialSearchTerm = '' }) => {
                         </div>
                     </div>
                 ) : (
-                    <Link to="/login" className="w">SIGN IN</Link>
+                    <Link to="/login" className="w">
+                        <span className="desktop-text">SIGN IN</span>
+                        <span className="mobile-text">LOGIN</span>
+                    </Link>
                 )}
 
                 <Link to="/cart" className="j">

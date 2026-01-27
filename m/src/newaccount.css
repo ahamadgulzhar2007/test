@@ -1,55 +1,125 @@
-
+/* NewAccount.css - Responsive Registration Page */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+/* Wrapper to center the form */
+.register-page-wrapper {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
+    /* Optional background */
+}
+
 .rq {
-    color:black;
-    height: 650px;
-    width: 400px;
-    margin-left: auto;
-    margin-right: auto;
+    color: white;
+    /* Changed from black to white for visibility on dark background */
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    min-height: 600px;
     border-radius: 15px;
     text-align: center;
-    object-fit: contain;
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: rgba(0, 0, 0, 0.8);
     padding: 30px;
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
     position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
 .rq:hover {
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
 }
 
-/* Form container styling */
 .form-container {
     display: flex;
     flex-direction: column;
     height: 100%;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 15px;
 }
 
-/* CREATE ACCOUNT button - INSIDE the box */
+.form-header {
+    margin-bottom: 20px;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* Inputs */
+.hi input[type="text"],
+.hi input[type="password"] {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 1px solid grey;
+    margin-bottom: 15px;
+    color: black;
+    font-weight: bold;
+}
+
+.hi h4 {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin-bottom: 5px;
+    text-align: left;
+    color: white;
+}
+
+/* Password Eye Icon */
+.po {
+    position: relative;
+    width: 100%;
+}
+
+.po input {
+    width: 100%;
+}
+
+#icon,
+#confirm-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    /* Adjusted from top: 38px approximation */
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+    color: black;
+}
+
+/* Button */
 #jj {
-    text-decoration: none;
-    width: 90%;
-    height: 40px;
+    width: 100%;
+    padding: 12px;
     color: white;
     background-color: rgb(49, 5, 63);
-    margin-bottom: 8%;
     text-align: center;
-    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    font-family: 'Times New Roman', serif;
     font-weight: bolder;
     border-radius: 10px;
-    font-size: medium;
+    font-size: 16px;
     border: none;
-    margin-left: 20px;
     cursor: pointer;
-    position: relative;
-    display: block;
+    margin-top: 20px;
+    transition: all 0.2s ease;
+}
+
+#jj:hover {
+    background-color: #6b0d7f;
+    box-shadow: 0 0 10px rgba(107, 13, 127, 0.5);
+}
+
+#jj:focus {
+    outline: 2px solid #b8860b;
+    outline-offset: 2px;
 }
 
 #jj:active {
@@ -57,92 +127,34 @@
     transform: scale(0.98);
 }
 
-/* "Already have an account" link - INSIDE the box */
 .ll {
     color: rgb(205, 13, 13);
     text-decoration: none;
     font-size: 14px;
-    margin-bottom:13%;
+    margin-top: 15px;
     display: block;
     text-align: center;
-    padding: 10px 0;
+    transition: all 0.2s ease;
 }
 
-.ll:hover {
+.ll:hover,
+.ll:focus {
     color: gold;
     text-decoration: underline;
 }
 
-/* Form input styling */
-.hi input[type="text"],
-.hi input[type="password"] {
-    width: 93%;
-    box-sizing: border-box;
-    padding: 10px 40px 10px 10px;
-    font-size: 16px;
-    margin-bottom: 15px;
-    border-radius: 5px;
-    border: 1px solid grey;
-    margin-left: 15px;
-    margin-right: 25px;
+.ll:focus {
+    outline: 2px solid #b8860b;
+    outline-offset: 2px;
 }
 
-.hi h4 {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    margin-bottom: 5px;
-    margin-left: 18px;
-    text-align: left;
-    color: white;
-}
-
-input {
-    color: black;
-    font-weight: bolder;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-    margin-bottom: 15px;
-}
-
-/* Password eye icon styling */
-.po {
-    position: relative;
-}
-
-.po input[type="password"] {
-    box-sizing: border-box;
-}
-
-#icon, #confirm-icon {
-    position: absolute;
-    right: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    font-size: 18px;
-    color: black;
-}
-
-#icon:hover, #confirm-icon:hover {
-    color: grey;
-}
-
-/* Ensure all content stays within the box */
-.rq > div {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-/* Logo styling */
 .logo-container {
     margin-bottom: 20px;
 }
 
-/* Form header */
-.form-header {
-    margin-bottom: 25px;
-    color: white;
-    font-size: 24px;
-    font-weight: bold;
+.logo-container img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
 }
-

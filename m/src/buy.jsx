@@ -12,7 +12,12 @@ const Buy = () => {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
+  const [postalCode, setPostalCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvv, setCvv] = useState('');
+  const [upiId, setUpiId] = useState('');
   const [showCustomAlert, setShowCustomAlert] = useState(false);
   const [billSummary, setBillSummary] = useState({ items: [], total: 0 });
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
@@ -90,20 +95,32 @@ const Buy = () => {
       return;
     }
 
+    if (!paymentMethod) {
+      alert('Please select a payment method');
+      return;
+    }
+
+    // Check if Razorpay SDK is loaded (pre-flight check before creating backend order)
+    if (!window.Razorpay || typeof window.Razorpay !== 'function') {
+      console.error('Razorpay SDK not loaded. Please ensure the Razorpay script is loaded in your HTML.');
+      alert('Payment gateway is not available. Please refresh the page and try again. If the problem persists, contact support.');
+      return;
+    }
+
     let totalShipping = 0;
     const orderItems = billSummary.items.map(item => {
-      // Add shipping for this item (simplified: one shipping per item type or per order)
-      // Actually, let's just use the shipping from the item if it exists
       totalShipping += (item.shippingPrice || 0);
 
       return {
         name: item.name,
         qty: item.quantity,
         image: item.image,
-        price: parseFloat(item.price), // Ensure price is number
+        price: parseFloat(item.price),
         product: item.id
       };
     });
+
+    const totalAmount = billSummary.total + totalShipping;
 
     const shippingAddress = {
       name,
@@ -111,48 +128,128 @@ const Buy = () => {
       phone,
       address,
       city,
-      postalCode: '000000', // Default or add field
-      country: 'India' // Default or add field
+      postalCode: postalCode,
+      country: 'India'
     };
 
     const orderData = {
       orderItems,
       shippingAddress,
-      paymentMethod,
+      paymentMethod: 'Razorpay',
       taxPrice: 0,
       shippingPrice: totalShipping,
-      totalPrice: billSummary.total + totalShipping
+      totalPrice: totalAmount,
     };
 
     try {
-      const response = await fetch('/api/orders', {
+      // 1. Create Razorpay order on backend
+      const res = await fetch('/api/orders/razorpay', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(orderData)
+        body: JSON.stringify({ amount: totalAmount })
       });
 
-      if (response.ok) {
-        const order = await response.json();
-        console.log('Order created:', order);
-        setShowCustomAlert(true);
-        // Clear buyNowItem or cart after successful order
-        safeStorage.remove('buyNowItem');
-        // For demo, clear cart items
-        safeStorage.remove('cartItems');
-      } else {
-        const errorData = await response.json().catch(() => ({ message: response.statusText }));
-        const errorMessage = errorData.message || errorData.error || 'Unknown error';
-        alert('Failed to place order: ' + errorMessage);
-        console.error('Order error details:', errorData);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to create payment order');
       }
+
+      const razorpayOrder = await res.json();
+
+      if (!razorpayOrder.id) {
+        alert('Error creating payment order. Please try again.');
+        return;
+      }
+
+      // 2. Open Razorpay Checkout
+      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY;
+      if (!razorpayKey) {
+        console.error('Razorpay key not configured. Please set VITE_RAZORPAY_KEY in your .env file');
+        alert('Payment configuration error. Please contact support. (Error: Missing Razorpay key)');
+        return;
+      }
+
+      const options = {
+        key: razorpayKey,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        name: 'The Golden Gems & Perfumes',
+        description: 'Purchase Payment',
+        order_id: razorpayOrder.id,
+        handler: async function (response) {
+          // 3. Verify payment and finalize order on backend
+          try {
+            const verifyRes = await fetch('/api/orders/verify', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                orderData: orderData
+              })
+            });
+
+            if (verifyRes.ok) {
+              const finalizeOrder = await verifyRes.json();
+              setShowCustomAlert(true);
+              safeStorage.remove('buyNowItem');
+              safeStorage.remove('cartItems');
+            } else {
+              const verifyData = await verifyRes.json();
+              // Store pending payment for retry flow
+              const pendingPayment = {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                orderData: orderData,
+                timestamp: new Date().toISOString()
+              };
+              safeStorage.set('pendingPayment', JSON.stringify(pendingPayment));
+              alert('Payment verification failed: ' + (verifyData.message || 'Unknown error') + '\n\nPayment ID: ' + response.razorpay_payment_id + '\n\nPlease try again or contact support with your Payment ID.');
+            }
+          } catch (err) {
+            console.error('Verification error:', err);
+            // Store pending payment for retry flow
+            const pendingPayment = {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              orderData: orderData,
+              timestamp: new Date().toISOString()
+            };
+            safeStorage.set('pendingPayment', JSON.stringify(pendingPayment));
+            alert('Error verifying payment. Payment ID: ' + response.razorpay_payment_id + '\n\nPlease try again or contact support with your Payment ID.');
+          }
+        },
+        prefill: {
+          name: name,
+          email: email,
+          contact: phone
+        },
+        theme: {
+          color: '#d4af37' // Golden color theme
+        }
+      };
+
+      const rzp1 = new window.Razorpay(options);
+      rzp1.on('payment.failed', function (response) {
+        alert('Payment Failed: ' + response.error.description);
+      });
+      rzp1.open();
+
     } catch (error) {
-      console.error('Error placing order:', error);
-      alert('Error placing order');
+      console.error('Error in payment flow:', error);
+      alert('Error initiating payment: ' + error.message);
     }
   };
+
 
   const closeAlert = () => {
     setShowCustomAlert(false);
@@ -201,6 +298,7 @@ const Buy = () => {
                 <input
                   type="text"
                   id="name"
+                  name="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -211,6 +309,7 @@ const Buy = () => {
                 <input
                   type="email"
                   id="email"
+                  name="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -221,6 +320,7 @@ const Buy = () => {
                 <input
                   type="tel"
                   id="phone"
+                  name="phone"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
@@ -230,6 +330,7 @@ const Buy = () => {
                 <label htmlFor="address">Address:</label>
                 <textarea
                   id="address"
+                  name="address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   required
@@ -240,8 +341,26 @@ const Buy = () => {
                 <input
                   type="text"
                   id="city"
+                  name="city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="postalCode">Postal Code (PIN):</label>
+                <input
+                  type="text"
+                  id="postalCode"
+                  name="postalCode"
+                  value={postalCode}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
+                    setPostalCode(val);
+                  }}
+                  placeholder="Enter 6-digit PIN"
+                  maxLength="6"
                   required
                 />
               </div>
@@ -250,34 +369,18 @@ const Buy = () => {
                 <label htmlFor="payment">Payment Method:</label>
                 <select
                   id="payment"
+                  name="payment"
                   value={paymentMethod}
                   onChange={(e) => handlePaymentMethodChange(e.target.value)}
                   required
                 >
                   <option value="">Select Payment Method</option>
-                  <option value="cod">Cash on Delivery</option>
-                  <option value="card">Credit/Debit Card</option>
-                  <option value="upi">UPI</option>
+                  <option value="razorpay">Online Payment (Razorpay)</option>
                 </select>
+
               </div>
 
-              {paymentMethod === 'card' && (
-                <div className="form-group" id="cardDetails">
-                  <label htmlFor="cardNumber">Card Number:</label>
-                  <input type="text" id="cardNumber" />
-                  <label htmlFor="expiry">Expiry Date:</label>
-                  <input type="text" id="expiry" placeholder="MM/YY" />
-                  <label htmlFor="cvv">CVV:</label>
-                  <input type="text" id="cvv" />
-                </div>
-              )}
 
-              {paymentMethod === 'upi' && (
-                <div className="form-group" id="upiDetails">
-                  <label htmlFor="upiId">UPI ID:</label>
-                  <input type="text" id="upiId" />
-                </div>
-              )}
 
               <button type="submit" className="checkout-btn">Place Order</button>
             </form>

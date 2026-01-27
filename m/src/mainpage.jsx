@@ -9,7 +9,7 @@ const getProductImageUrl = (p, slot = 1) => {
   const timestamp = Date.now();
 
   if (slot === 1) {
-    if (p.imageData) return `/api/images/get/${p.id}?t=${timestamp}`;
+    if (p.imageContentType || p.imageData) return `/api/images/get/${p.id}?t=${timestamp}`;
     return p.image || '/placeholder.png';
   }
   return null;
@@ -18,7 +18,7 @@ const getProductImageUrl = (p, slot = 1) => {
 const getSlideshowImageUrl = (slide) => {
   if (!slide) return '/placeholder.png';
   const timestamp = Date.now();
-  if (slide.imageData) return `/api/images/slideshow/${slide._id}?t=${timestamp}`;
+  if (slide.imageContentType || slide.imageData) return `/api/images/slideshow/${slide._id}?t=${timestamp}`;
   return slide.image || slide.img || slide.src || "/placeholder.png";
 };
 
@@ -128,9 +128,7 @@ const Mainpage = ({ products = [], slideshowImages = [], isLoading = false }) =>
             ) : (
               // Fallback to original static images if no slideshow images from DB
               [
-                { src: "/a.png", alt: "Offer 1" },
-                { src: "/offer.png", alt: "Offer 2" },
-                { src: "/new4.jpg", alt: "Offer 3" }
+
               ].map((slide, index) => (
                 <div key={index} className={`slide-container ${currentIndex === index ? "active" : ""}`}>
                   <img src={slide.src} className="slide-background active" alt="" />

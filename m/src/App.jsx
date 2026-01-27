@@ -9,6 +9,8 @@ import Cart from './cart.jsx';
 import Product from './product.jsx';
 import Buy from './buy.jsx';
 import AdminProducts from './AdminProducts.jsx';
+import ForgotPassword from './ForgotPassword.jsx';
+import ResetPassword from './ResetPassword.jsx';
 import { AuthProvider } from './context/AuthContext';
 
 function App() {
@@ -97,6 +99,8 @@ function App() {
           <Route path="/" element={<Mainpage products={products} slideshowImages={slideshowImages} isLoading={isLoading} />} />
           <Route path="/login" element={<Login />} />
           <Route path="/newaccount" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/buy" element={<Buy />} />
           <Route path="/admin/products" element={<AdminProducts />} />

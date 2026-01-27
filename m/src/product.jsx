@@ -25,17 +25,17 @@ const Product = ({ products = [], isLoading = false }) => {
     const timestamp = Date.now();
 
     if (slot === 1) {
-      // Prioritize binary data from DB
-      if (p.imageData) return `/api/images/get/${p.id}?t=${timestamp}`;
+      // Prioritize binary data from DB (Check for contentType since we exclude buffer for speed)
+      if (p.imageContentType || p.imageData) return `/api/images/get/${p.id}?t=${timestamp}`;
       // Fallback only if no DB image exists
       return p.image || '/placeholder.png';
     } else if (slot === 2) {
       // Only show if binary data is in DB
-      if (p.imageData2) return `/api/images/get2/${p.id}?t=${timestamp}`;
+      if (p.imageContentType2 || p.imageData2) return `/api/images/get2/${p.id}?t=${timestamp}`;
       return null;
     } else if (slot === 3) {
       // Only show if binary data is in DB
-      if (p.imageData3) return `/api/images/get3/${p.id}?t=${timestamp}`;
+      if (p.imageContentType3 || p.imageData3) return `/api/images/get3/${p.id}?t=${timestamp}`;
       return null;
     }
     return null;
@@ -50,7 +50,7 @@ const Product = ({ products = [], isLoading = false }) => {
         const timestamp = Date.now();
         const randomNum = Math.random();
 
-        const res = await fetch(`/api/products?t=${timestamp}&v=${randomNum}`, {
+        const res = await fetch(`/api/products/${id}?t=${timestamp}&v=${randomNum}`, {
           headers: {
             'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Pragma': 'no-cache',
@@ -64,12 +64,10 @@ const Product = ({ products = [], isLoading = false }) => {
         }
 
         const data = await res.json();
-        console.log('Frontend received products (Fresh from DB):', data);
-        const found = data.find(p => p.id.toLowerCase() === id.toLowerCase());
-        console.log('Found product for ID', id, ':', found);
-        setProduct(found);
-        if (found) {
-          setSelectedImage(getProductImageUrl(found, 1));
+        console.log('Frontend received product detail:', data);
+        setProduct(data);
+        if (data) {
+          setSelectedImage(getProductImageUrl(data, 1));
         }
       } catch (error) {
         console.error('Error fetching product:', error);
@@ -133,7 +131,7 @@ const Product = ({ products = [], isLoading = false }) => {
         const timestamp = Date.now();
         const randomNum = Math.random();
 
-        const refreshRes = await fetch(`/api/products?t=${timestamp}&v=${randomNum}`, {
+        const refreshRes = await fetch(`/api/products/${id}?t=${timestamp}&v=${randomNum}`, {
           headers: {
             'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Pragma': 'no-cache',
@@ -147,8 +145,7 @@ const Product = ({ products = [], isLoading = false }) => {
         }
 
         const refreshData = await refreshRes.json();
-        const found = refreshData.find(p => p.id.toLowerCase() === id.toLowerCase());
-        setProduct(found);
+        setProduct(refreshData);
       } else {
         alert(data.message || 'Failed to submit review');
       }
@@ -174,7 +171,7 @@ const Product = ({ products = [], isLoading = false }) => {
       name: product.name,
       price: product.price,
       shippingPrice: product.shippingPrice || 0,
-      image: product.image,
+      image: getProductImageUrl(product, 1),
       quantity: qty,
       id: product.id.trim()
     };
@@ -210,7 +207,7 @@ const Product = ({ products = [], isLoading = false }) => {
       name: product.name,
       price: product.price,
       shippingPrice: product.shippingPrice || 0,
-      image: product.image,
+      image: getProductImageUrl(product, 1),
       quantity: qty,
       id: product.id.trim()
     };
@@ -289,7 +286,7 @@ const Product = ({ products = [], isLoading = false }) => {
               </div>
             </div>
             <div className="quantity-selector">
-              <label>Quantity:</label>
+              <span style={{ fontWeight: 'bold', marginRight: '10px' }}>Quantity:</span>
               <button
                 className="quantity-btn"
                 onClick={() => setQty(Math.max(1, qty - 1))}
@@ -405,12 +402,15 @@ const Product = ({ products = [], isLoading = false }) => {
               ) : (
                 <form onSubmit={submitReviewHandler}>
                   <div className="form-group">
-                    <label>Rating</label>
-                    <div className="star-rating-input">
+                    <span id="rating-label" style={{ fontWeight: 'bold', display: 'block', marginBottom: '5px' }}>Rating</span>
+                    <input type="hidden" id="rating-input" name="rating" value={rating} required />
+                    <div className="star-rating-input" aria-labelledby="rating-label">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <span
                           key={star}
                           className="star"
+                          role="button"
+                          aria-label={`${star} Stars`}
                           style={{
                             cursor: 'pointer',
                             color: star <= (hoverRating || rating) ? '#f39c12' : '#e4e5e9',
@@ -427,8 +427,10 @@ const Product = ({ products = [], isLoading = false }) => {
                     </div>
                   </div>
                   <div className="form-group">
-                    <label>Review</label>
+                    <label htmlFor="review-comment">Review</label>
                     <textarea
+                      id="review-comment"
+                      name="comment"
                       rows="4"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
@@ -445,7 +447,7 @@ const Product = ({ products = [], isLoading = false }) => {
                       }}
                     ></textarea>
                   </div>
-                  <button type="submit" disabled={loadingReview || !rating} className="submit-review-btn">
+                  <button type="submit" name="submit-review" disabled={loadingReview || !rating} className="submit-review-btn">
                     {loadingReview ? 'Submitting...' : 'Submit Review'}
                   </button>
                 </form>

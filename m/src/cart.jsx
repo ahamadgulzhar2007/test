@@ -48,7 +48,6 @@ const Cart = () => {
   };
 
   const proceedToBuy = (index) => {
-    // Check if user is logged in
     if (!userInfo) {
       alert('Please sign in to buy products');
       navigate('/login');
@@ -61,7 +60,6 @@ const Cart = () => {
   };
 
   const handleCheckout = () => {
-    // Check if user is logged in
     if (!userInfo) {
       alert('Please sign in to checkout');
       navigate('/login');
@@ -74,75 +72,71 @@ const Cart = () => {
 
   const handleSearch = (term) => {
     setSearchTerm(term);
-    if (term.trim() !== '') {
-      setShowNoResults(true);
-    } else {
-      setShowNoResults(false);
-    }
+    setShowNoResults(term.trim() !== '');
   };
 
   return (
     <div className="cart-page-wrapper">
       <Header onSearch={handleSearch} initialSearchTerm={searchTerm} />
 
-      {/* Search No Results Message - Specific to cart page behavior */}
+      {/* Search No Results Message */}
       {showNoResults && (
-        <div className="no-results-message" style={{ textAlign: 'center', marginTop: '100px', color: 'red' }}>
+        <div className="no-results-message">
           Search not available on cart page
         </div>
       )}
 
       {/* Cart Content or Empty Message */}
       {!showNoResults && cartItems.length === 0 ? (
-        <div className="empty-cart-wrapper" style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <p className="empty-cart" style={{ fontSize: '24px', fontWeight: 'bold' }}>Your cart is empty</p>
+        <div className="empty-cart-wrapper">
+          <p className="empty-cart">Your cart is empty</p>
+          <Link to="/" style={{ color: '#b8860b', textDecoration: 'none', fontWeight: 'bold' }}>Continue Shopping</Link>
         </div>
       ) : !showNoResults ? (
-        <div className="cart-container" style={{ padding: '80px 20px 40px' }}>
-          <h2 style={{ marginBottom: '20px' }}>Your Cart</h2>
+        <div className="cart-container">
+          <h2 style={{ marginBottom: '20px', textAlign: 'center' }}>Your Cart</h2>
           {cartItems.map((item, index) => {
             const itemTotal = item.price * item.quantity;
             return (
-              <div key={index} className="cart-item" style={{ display: 'flex', background: '#fff', padding: '20px', marginBottom: '15px', borderRadius: '8px', boxShadow: '0 2px 5px rgba(0,0,0,0.1)', alignItems: 'center' }}>
+              <div key={index} className="cart-item">
                 <img
                   src={item.image || 'gucci.jpg'}
                   alt={item.name}
-                  style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '5px', marginRight: '20px' }}
                 />
-                <div className="cart-item-details" style={{ flex: 1 }}>
-                  <h3 className="product-title" style={{ fontSize: '18px', color: '#333' }}>{item.name}</h3>
-                  <div style={{ margin: '5px 0' }}>
-                    <span style={{ color: '#b8860b', fontWeight: 'bold' }}>₹{item.price && String(item.price).replace(/[^0-9.]/g, '')}</span>
+                <div className="cart-item-details">
+                  <h3 className="product-title">{item.name}</h3>
+                  <div className="price-section">
+                    <span className="current-price">₹{item.price && String(item.price).replace(/[^0-9.]/g, '')}</span>
                     {item.originalPrice && item.originalPrice > item.price && (
                       <>
-                        <span style={{ textDecoration: 'line-through', color: '#888', marginLeft: '10px', fontSize: '0.9em' }}>
+                        <span className="old-price">
                           ₹{String(item.originalPrice).replace(/[^0-9.]/g, '')}
                         </span>
-                        <span style={{ color: '#27ae60', marginLeft: '10px', fontWeight: 'bold', fontSize: '0.85em' }}>
+                        <span className="discount">
                           {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
                         </span>
                       </>
                     )}
                   </div>
-                  <div className="quantity-controls" style={{ display: 'flex', alignItems: 'center', margin: '10px 0' }}>
-                    <button onClick={() => updateQuantity(index, -1)} style={{ width: '25px', height: '25px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid #ddd' }}>-</button>
-                    <span style={{ margin: '0 15px' }}>{item.quantity}</span>
-                    <button onClick={() => updateQuantity(index, 1)} style={{ width: '25px', height: '25px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid #ddd' }}>+</button>
+                  <div className="quantity-controls">
+                    <button onClick={() => updateQuantity(index, -1)}>-</button>
+                    <span>{item.quantity}</span>
+                    <button onClick={() => updateQuantity(index, 1)}>+</button>
                   </div>
-                  <p style={{ fontWeight: 'bold' }}>Subtotal: ₹{String(itemTotal).replace(/[^0-9.]/g, '')}</p>
+                  <p style={{ fontWeight: 'bold', marginTop: '10px' }}>Subtotal: ₹{String(itemTotal).replace(/[^0-9.]/g, '')}</p>
                 </div>
                 <div className="item-actions">
-                  <button onClick={() => removeItem(index)} style={{ background: '#ff4d4d', color: '#fff', border: 'none', padding: '8px 15px', borderRadius: '4px', cursor: 'pointer', marginRight: '10px' }}>Remove</button>
-                  <button onClick={() => proceedToBuy(index)} style={{ background: '#2ecc71', color: '#fff', border: 'none', padding: '8px 15px', borderRadius: '4px', cursor: 'pointer' }}>Buy Now</button>
+                  <button className="remove-btn" onClick={() => removeItem(index)}>Remove</button>
+                  <button className="buy-now-btn-cart" onClick={() => proceedToBuy(index)}>Buy Now</button>
                 </div>
               </div>
             );
           })}
-          <div className="cart-total" style={{ textAlign: 'right', marginTop: '30px', padding: '20px', borderTop: '2px solid #eee' }}>
+          <div className="cart-total">
             <h3 style={{ fontSize: '22px' }}>Total: ₹{String(total).replace(/[^0-9.]/g, '')}</h3>
             <button
+              className="checkout-btn"
               onClick={handleCheckout}
-              style={{ background: '#f1c40f', color: '#000', border: 'none', padding: '15px 40px', fontSize: '18px', fontWeight: 'bold', borderRadius: '8px', cursor: 'pointer', marginTop: '20px' }}
             >
               Proceed to Checkout
             </button>
